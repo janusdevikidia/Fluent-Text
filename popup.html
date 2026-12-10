@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+<header><h1>Fluent text</h1><span class="logo"></span></header>
+
+<section>
+  <label class="row">Partout<input type="checkbox" role="switch" id="enabled"></label>
+  <label class="row"><span id="siteLabel">Ce site</span><input type="checkbox" role="switch" id="site"></label>
+</section>
+
+<section>
+  <input type="text" id="preview" value="Essayez ici" spellcheck="false">
+  <label class="slider">Glissement <b id="speedValue"></b><input type="range" id="speed" min="30" max="200" step="10"></label>
+  <label class="slider">Épaisseur <b id="widthValue"></b><input type="range" id="width" min="1" max="3" step="0.5"></label>
+  <label class="slider">Hauteur <b id="heightValue"></b><input type="range" id="height" min="60" max="100" step="5"></label>
+  <label class="slider">Opacité <b id="opacityValue"></b><input type="range" id="opacity" min="30" max="100" step="5"></label>
+</section>
+
+<script src="popup.js"></script>
+<script src="content.js"></script>

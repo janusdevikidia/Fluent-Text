@@ -1,0 +1,237 @@
+(() => {
+  "use strict";
+  const TYPES = ["text", "search", "url", "tel", ""];
+  const COPIED = ["direction", "boxSizing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+    "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "fontStyle", "fontVariant",
+    "fontWeight", "fontStretch", "fontSize", "fontFamily", "lineHeight", "textAlign", "textTransform",
+    "textIndent", "letterSpacing", "wordSpacing", "tabSize", "overflowWrap", "wordBreak"];
+
+  let settings = { enabled: true, speed: 80, width: 1.5, height: 90, opacity: 80, disabledSites: [] };
+  let host, caret, blink, mirror;
+  let target = null, frame = 0, last = "";
+  // Masquage temporaire : renouvelé à chaque image. Si l'extension est retirée ou
+  // désactivée, il expire tout seul et le curseur d'origine revient.
+  let hideNative = null, showFake = null;
+  const LEASE = 500;
+  let snapUntil = 0; // jusqu'à cet instant, le curseur se place sans glisser
+
+  // Les iframes suivent le réglage du site affiché dans l'onglet.
+  function siteName() {
+    const origins = location.ancestorOrigins;
+    if (origins && origins.length) {
+      try { return new URL(origins[origins.length - 1]).hostname; } catch (e) { /* origine opaque */ }
+    }
+    return location.hostname;
+  }
+  const active = () => settings.enabled && !settings.disabledSites.includes(siteName());
+
+  function build() {
+    if (host) return;
+    // Restes d'une version précédente rechargée sans actualiser la page.
+    document.querySelectorAll("curseur-fluide").forEach(n => n.remove());
+    host = document.createElement("curseur-fluide");
+    host.style.cssText = "all:initial;position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none";
+    const root = host.attachShadow({ mode: "closed" });
+    caret = document.createElement("div");
+    caret.style.cssText = "position:fixed;left:0;top:0;border-radius:1px;pointer-events:none;display:none;visibility:hidden";
+    root.append(caret);
+  }
+
+  // Renvoie l'élément à suivre, ou null (mot de passe, lecture seule, etc.).
+  function editable(el) {
+    if (el instanceof HTMLTextAreaElement) return el.readOnly || el.disabled ? null : el;
+    if (el instanceof HTMLInputElement) {
+      return TYPES.includes(el.type) && !el.readOnly && !el.disabled ? el : null;
+    }
+    if (el && el.isContentEditable) {
+      while (el.parentElement && el.parentElement.isContentEditable) el = el.parentElement;
+      return el;
+    }
+    return null;
+  }
+
+  // Position dans un input/textarea : on recopie le texte dans un bloc invisible identique.
+  function fieldRect(el) {
+    if (el.selectionStart !== el.selectionEnd) return null;
+    const style = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    const multi = el instanceof HTMLTextAreaElement;
+    if (!mirror) mirror = document.createElement("div");
+    mirror.textContent = "";
+    for (const p of COPIED) mirror.style[p] = style[p];
+    const border = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+    // clientWidth exclut la barre de défilement.
+    const width = multi ? el.clientWidth + border : el.offsetWidth;
+    Object.assign(mirror.style, {
+      position: "fixed", left: "0", top: "0", visibility: "hidden", overflow: "hidden",
+      boxSizing: "border-box", borderStyle: "solid", width: width + "px", height: "auto",
+      whiteSpace: multi ? "pre-wrap" : "pre"
+    });
+    const marker = document.createElement("span");
+    marker.textContent = "​";
+    mirror.append(el.value.slice(0, el.selectionStart), marker, el.value.slice(el.selectionStart) || " ");
+    caret.parentNode.append(mirror);
+    const m = mirror.getBoundingClientRect();
+    const s = marker.getBoundingClientRect();
+    mirror.remove();
+
+    const scaleX = el.offsetWidth ? box.width / el.offsetWidth : 1;
+    const scaleY = el.offsetHeight ? box.height / el.offsetHeight : 1;
+    let x = s.left - m.left - el.scrollLeft;
+    let y = s.top - m.top - el.scrollTop;
+    // Un input centre son texte verticalement.
+    if (!multi) y = (el.offsetHeight - s.height) / 2;
+    return clip({ x: box.left + x * scaleX, y: box.top + y * scaleY, h: s.height * scaleY }, box);
+  }
+
+  // Position dans un éditeur riche : on interroge la sélection.
+  function richRect(el) {
+    const root = el.getRootNode();
+    const sel = (root.getSelection ? root : document).getSelection();
+    if (!sel || !sel.rangeCount || !sel.isCollapsed || !el.contains(sel.anchorNode)) return null;
+    const range = sel.getRangeAt(0);
+    let r = range.getClientRects()[0];
+    if (!r || !r.height) {
+      // Ligne vide : on se base sur l'élément qui contient le curseur.
+      let node = range.startContainer;
+      if (node.nodeType === 1 && node.childNodes[range.startOffset]?.nodeType === 1) {
+        node = node.childNodes[range.startOffset];
+        // Éditeur vidé : on descend jusqu'à la ligne réelle (paragraphe, span, br).
+        while (node.firstElementChild) node = node.firstElementChild;
+      }
+      if (node.nodeType !== 1) node = node.parentElement;
+      const b = node.getBoundingClientRect();
+      const st = getComputedStyle(node);
+      const size = parseFloat(st.fontSize) * 1.2;
+      const line = node.nodeName === "BR" ? b.height : parseFloat(st.lineHeight) || size;
+      const left = node.nodeName === "BR" ? b.left : b.left + parseFloat(st.paddingLeft) + parseFloat(st.borderLeftWidth);
+      const top = node.nodeName === "BR" ? b.top : b.top + parseFloat(st.paddingTop) + parseFloat(st.borderTopWidth);
+      r = { left, top: top + Math.max(0, (line - size) / 2), height: Math.min(line, size) };
+    }
+    return clip({ x: r.left, y: r.top, h: r.height }, el.getBoundingClientRect());
+  }
+
+  // Masque le curseur quand il sort de la zone visible du champ.
+  function clip(pos, box) {
+    const middle = pos.y + pos.h / 2;
+    if (pos.x < box.left - 1 || pos.x > box.right + 1 || middle < box.top || middle > box.bottom) return null;
+    return pos;
+  }
+
+  function keepAlive() {
+    if (!hideNative) {
+      hideNative = target.animate({ caretColor: ["transparent", "transparent"] }, LEASE);
+      showFake = caret.animate({ visibility: ["visible", "visible"] }, LEASE);
+    }
+    for (const a of [hideNative, showFake]) {
+      a.currentTime = 0;
+      a.play();
+    }
+  }
+
+  function release() {
+    hideNative?.cancel();
+    showFake?.cancel();
+    hideNative = showFake = null;
+  }
+
+  function hideCaret() {
+    release();
+    if (caret) caret.style.display = "none";
+    last = "";
+  }
+
+  // Boucle active uniquement pendant qu'un champ a le focus : suit défilement, zoom, animations.
+  function tick() {
+    if (!target) return;
+    if (!target.isConnected) return detach();
+    frame = requestAnimationFrame(tick);
+    if (!document.hasFocus()) return hideCaret();
+    const rich = !("selectionStart" in target);
+    const pos = rich ? richRect(target) : fieldRect(target);
+    if (!pos) return hideCaret();
+
+    const moved = [pos.x, pos.y, pos.h].map(n => n.toFixed(1)).join();
+    if (moved === last) return keepAlive();
+    const first = last === "";
+    if (first) snapUntil = performance.now() + 150; // laisse la page se réorganiser
+    last = moved;
+
+    let color = getComputedStyle(target).color;
+    if (rich) {
+      const node = document.getSelection()?.anchorNode;
+      const el = node && (node.nodeType === 1 ? node : node.parentElement);
+      if (el) color = getComputedStyle(el).color;
+    }
+    const ms = performance.now() < snapUntil ? 0 : settings.speed;
+    caret.style.transition = `transform ${ms}ms ease-out, height ${ms}ms ease-out`;
+    caret.style.background = color;
+    const h = pos.h * settings.height / 100;
+    const max = settings.opacity / 100;
+    caret.style.width = settings.width + "px";
+    caret.style.height = h + "px";
+    caret.style.opacity = max;
+    caret.style.display = "block";
+    keepAlive();
+    caret.style.transform = `translate(${pos.x - settings.width / 2}px, ${pos.y + (pos.h - h) / 2}px)`;
+
+    // Reste plein pendant la frappe, puis reprend le fondu.
+    blink?.cancel();
+    blink = caret.animate(
+      [{ opacity: max, offset: 0 }, { opacity: max, offset: 0.4 }, { opacity: 0, offset: 0.6 },
+       { opacity: 0, offset: 0.85 }, { opacity: max, offset: 1 }],
+      { duration: 1100, delay: 400, iterations: Infinity, easing: "ease-in-out" });
+  }
+
+  function attach(el) {
+    if (el === target) return;
+    detach();
+    if (!el || !active() || !document.documentElement || document.designMode === "on" && !document.body) return;
+    build();
+    // Dans une fenêtre modale, il faut être à l'intérieur pour s'afficher au-dessus.
+    const parent = el.closest("dialog") || document.documentElement;
+    parent.append(host);
+    target = el;
+    tick();
+  }
+
+  function detach() {
+    cancelAnimationFrame(frame);
+    target = null;
+    hideCaret();
+    host?.remove();
+  }
+
+  // activeElement traverse les shadow DOM ouverts.
+  function focused() {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    // Mode "document entier éditable" (certains éditeurs en iframe).
+    if (document.designMode === "on") return document.body;
+    return editable(el);
+  }
+  const refresh = () => attach(focused());
+
+  // Suppression d'une sélection ou d'une ligne entière : pas de glissement.
+  document.addEventListener("beforeinput", e => {
+    if (!target || !e.inputType.startsWith("delete")) return;
+    const selected = "selectionStart" in target
+      ? target.selectionStart !== target.selectionEnd
+      : !document.getSelection()?.isCollapsed;
+    if (selected || e.inputType.includes("Line")) {
+      hideCaret();
+      snapUntil = performance.now() + 150;
+    }
+  }, true);
+
+  document.addEventListener("focusin", refresh, true);
+  document.addEventListener("focusout", () => setTimeout(refresh), true);
+  document.addEventListener("selectionchange", () => { if (!target) refresh(); });
+
+  browser.storage.local.get(settings).then(s => { settings = s; refresh(); });
+  browser.storage.onChanged.addListener(changes => {
+    for (const k in changes) settings[k] = changes[k].newValue;
+    detach();
+    refresh();
+  });
+})();
