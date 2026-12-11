@@ -1,9 +1,9 @@
 # Fluent Text
 
-![Version](https://img.shields.io/badge/version-1.4-blue.svg)
+![Version](https://img.shields.io/badge/version-1.9-blue.svg)
 ![Licence MIT](https://img.shields.io/badge/Licence-MIT-green.svg)
 ![Firefox](https://img.shields.io/badge/Firefox-Compatible-0DBA2D?logo=firefox-browser&logoColor=white)
-![Chrome](https://img.shields.io/badge/Chrome-Beta-EB8B1E?logo=google-chrome&logoColor=white)
+![Chrome](https://img.shields.io/badge/Chrome-Compatible-EB8B1E?logo=google-chrome&logoColor=white)
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
