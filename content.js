@@ -6,7 +6,7 @@
     "fontWeight", "fontStretch", "fontSize", "fontFamily", "lineHeight", "textAlign", "textTransform",
     "textIndent", "letterSpacing", "wordSpacing", "tabSize", "overflowWrap", "wordBreak"];
 
-  let settings = { enabled: true, speed: 80, width: 1.5, height: 90, opacity: 80, disabledSites: [] };
+  let settings = { enabled: true, speed: 80, blink: 1100, width: 1.5, height: 90, opacity: 80, disabledSites: [] };
   let host, caret, blink, mirror;
   let target = null, frame = 0, last = "";
   // Masquage temporaire : renouvelé à chaque image. Si l'extension est retirée ou
@@ -14,6 +14,18 @@
   let hideNative = null, showFake = null;
   const LEASE = 500;
   let snapUntil = 0; // jusqu'à cet instant, le curseur se place sans glisser
+
+  const SENSITIVE = /\b(cc-|one-time-code|current-password|new-password)/i;
+  const LIMITS = { speed: [30, 200, 80], blink: [500, 2000, 1100], width: [1, 3, 1.5], height: [60, 100, 90], opacity: [30, 100, 80] };
+
+  // Les valeurs du stockage ne sont jamais utilisées sans contrôle.
+  function sanitize(s) {
+    for (const [key, [min, max, fallback]] of Object.entries(LIMITS)) {
+      s[key] = Number.isFinite(s[key]) ? Math.min(max, Math.max(min, s[key])) : fallback;
+    }
+    if (!Array.isArray(s.disabledSites)) s.disabledSites = [];
+    return s;
+  }
 
   // Les iframes suivent le réglage du site affiché dans l'onglet.
   function siteName() {
@@ -28,9 +40,12 @@
   function build() {
     if (host) return;
     // Restes d'une version précédente rechargée sans actualiser la page.
-    document.querySelectorAll("curseur-fluide").forEach(n => n.remove());
-    host = document.createElement("curseur-fluide");
-    host.style.cssText = "all:initial;position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none";
+    document.querySelectorAll("fluent-text").forEach(n => n.remove());
+    host = document.createElement("fluent-text");
+    host.style.cssText = "all:initial;position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none;margin:0;padding:0;border:0;overflow:visible;background:transparent";
+    // Couche supérieure du navigateur : au-dessus des fenêtres superposées, et
+    // insensible aux transformations ou découpes appliquées par la page.
+    if (host.showPopover) host.popover = "manual";
     const root = host.attachShadow({ mode: "closed" });
     caret = document.createElement("div");
     caret.style.cssText = "position:fixed;left:0;top:0;border-radius:1px;pointer-events:none;display:none;visibility:hidden";
@@ -39,6 +54,7 @@
 
   // Renvoie l'élément à suivre, ou null (mot de passe, lecture seule, etc.).
   function editable(el) {
+    if (el && el.getAttribute && SENSITIVE.test(el.getAttribute("autocomplete") || "")) return null;
     if (el instanceof HTMLTextAreaElement) return el.readOnly || el.disabled ? null : el;
     if (el instanceof HTMLInputElement) {
       return TYPES.includes(el.type) && !el.readOnly && !el.disabled ? el : null;
@@ -118,6 +134,15 @@
     return pos;
   }
 
+  // La couleur que le navigateur donnerait à son propre curseur. Beaucoup de champs
+  // ont un texte transparent (coloration par-dessus) avec un curseur bien visible.
+  function nativeColor(el) {
+    hideNative?.cancel(); // lecture sans notre masquage, relancé juste après
+    const style = getComputedStyle(el);
+    return style.caretColor === "auto" ? style.color : style.caretColor;
+  }
+  const isInvisible = color => color === "transparent" || /^rgba\(.*, 0\)$|\/ 0\)$/.test(color);
+
   function keepAlive() {
     if (!hideNative) {
       hideNative = target.animate({ caretColor: ["transparent", "transparent"] }, LEASE);
@@ -157,12 +182,14 @@
     if (first) snapUntil = performance.now() + 150; // laisse la page se réorganiser
     last = moved;
 
-    let color = getComputedStyle(target).color;
+    let source = target;
     if (rich) {
       const node = document.getSelection()?.anchorNode;
-      const el = node && (node.nodeType === 1 ? node : node.parentElement);
-      if (el) color = getComputedStyle(el).color;
+      source = (node && (node.nodeType === 1 ? node : node.parentElement)) || target;
     }
+    const color = nativeColor(source);
+    // Le site masque volontairement le curseur (il dessine le sien) : on n'en ajoute pas.
+    if (isInvisible(color)) return hideCaret();
     const ms = performance.now() < snapUntil ? 0 : settings.speed;
     caret.style.transition = `transform ${ms}ms ease-out, height ${ms}ms ease-out`;
     caret.style.background = color;
@@ -180,7 +207,7 @@
     blink = caret.animate(
       [{ opacity: max, offset: 0 }, { opacity: max, offset: 0.4 }, { opacity: 0, offset: 0.6 },
        { opacity: 0, offset: 0.85 }, { opacity: max, offset: 1 }],
-      { duration: 1100, delay: 400, iterations: Infinity, easing: "ease-in-out" });
+      { duration: settings.blink, delay: 400, iterations: Infinity, easing: "ease-in-out" });
   }
 
   function attach(el) {
@@ -188,9 +215,8 @@
     detach();
     if (!el || !active() || !document.documentElement || document.designMode === "on" && !document.body) return;
     build();
-    // Dans une fenêtre modale, il faut être à l'intérieur pour s'afficher au-dessus.
-    const parent = el.closest("dialog") || document.documentElement;
-    parent.append(host);
+    document.documentElement.append(host);
+    if (host.popover) host.showPopover();
     target = el;
     tick();
   }
@@ -228,9 +254,10 @@
   document.addEventListener("focusout", () => setTimeout(refresh), true);
   document.addEventListener("selectionchange", () => { if (!target) refresh(); });
 
-  browser.storage.local.get(settings).then(s => { settings = s; refresh(); });
+  browser.storage.local.get(settings).then(s => { settings = sanitize(s); refresh(); });
   browser.storage.onChanged.addListener(changes => {
     for (const k in changes) settings[k] = changes[k].newValue;
+    sanitize(settings);
     detach();
     refresh();
   });

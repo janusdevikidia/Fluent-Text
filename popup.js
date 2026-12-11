@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const save = values => browser.storage.local.set(values);
 
 async function init() {
-  const s = await browser.storage.local.get({ enabled: true, speed: 80, width: 1.5, height: 90, opacity: 80, disabledSites: [] });
+  const s = await browser.storage.local.get({ enabled: true, speed: 80, blink: 1100, width: 1.5, height: 90, opacity: 80, disabledSites: [] });
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   let site = "";
   try { site = new URL(tab.url).hostname; } catch (e) { /* page sans adresse lisible */ }
@@ -22,7 +22,7 @@ async function init() {
     save({ disabledSites: s.disabledSites });
   };
 
-  for (const [key, unit] of [["speed", " ms"], ["width", " px"], ["height", " %"], ["opacity", " %"]]) {
+  for (const [key, unit] of [["speed", " ms"], ["blink", " ms"], ["width", " px"], ["height", " %"], ["opacity", " %"]]) {
     const input = $(key);
     const show = () => {
       $(key + "Value").textContent = input.value + unit;
