@@ -7,16 +7,19 @@
     "textIndent", "letterSpacing", "wordSpacing", "tabSize", "overflowWrap", "wordBreak"];
 
   let settings = { enabled: true, speed: 80, blink: 1100, width: 1.5, height: 90, opacity: 80, disabledSites: [] };
-  let host, caret, blink, mirror;
+  let host, caret, blink, mirror, morph;
+  let fromNative = false; // au retour d'un mouvement, on part de l'aspect du curseur natif
+  const MORPH = 160;
   let target = null, frame = 0, last = "";
   // Masquage temporaire : renouvelé à chaque image. Si l'extension est retirée ou
   // désactivée, il expire tout seul et le curseur d'origine revient.
   let hideNative = null, showFake = null;
   const LEASE = 500;
   let snapUntil = 0; // jusqu'à cet instant, le curseur se place sans glisser
-  let scrolling = 0; // minuterie active tant que la page ou le champ défile
+  let quietUntil = 0; // jusqu'à cet instant, la page bouge : curseur natif seul
   let origin = ""; // position du champ et de son contenu : si elle change, on ne glisse pas
-  const SETTLE = 120; // délai sans défilement avant de reprendre le curseur fluide
+  const SETTLE = 60; // délai sans défilement avant de reprendre le curseur fluide
+  const BOUNCE = 250; // en bout de page seulement : couvre le rebond élastique (macOS)
   let restyle = false; // un réglage a changé : on réapplique le style sans repartir de zéro
 
   const SENSITIVE = /\b(cc-|one-time-code|current-password|new-password)/i;
@@ -178,7 +181,7 @@
     if (!document.hasFocus()) return hideCaret();
     const rich = !("selectionStart" in target);
     // Pendant un défilement, seul le curseur natif reste exactement collé au texte.
-    if (scrolling) return;
+    if (performance.now() < quietUntil) return;
     const pos = rich ? richRect(target) : fieldRect(target);
     if (!pos) return hideCaret();
 
@@ -215,6 +218,14 @@
     keepAlive();
     caret.style.transform = `translate(${pos.x - settings.width / 2}px, ${pos.y + (pos.h - h) / 2}px)`;
 
+    morph?.cancel();
+    if (fromNative) {
+      fromNative = false;
+      morph = caret.animate(
+        [{ width: "1px", height: pos.h + "px", opacity: 1, transform: `translate(${pos.x - 0.5}px, ${pos.y}px)` }, {}],
+        { duration: MORPH, easing: "ease-out" });
+    }
+
     // Reste plein pendant la frappe, puis reprend le fondu.
     blink?.cancel();
     blink = caret.animate(
@@ -226,6 +237,7 @@
   function attach(el) {
     if (el === target) return;
     detach();
+    fromNative = false;
     if (!el || !active() || !document.documentElement || document.designMode === "on" && !document.body) return;
     build();
     document.documentElement.append(host);
@@ -249,10 +261,28 @@
     // Un défilement ailleurs dans la page (fil de discussion, etc.) ne nous concerne pas.
     if (node !== document && node !== target && !node.contains?.(target) && !target.contains(node)
         && !node.contains?.(target.getRootNode().host)) return;
-    clearTimeout(scrolling);
-    scrolling = setTimeout(() => { scrolling = 0; }, SETTLE);
+    pause(SETTLE);
+  }
+
+  function pause(ms) {
+    quietUntil = Math.max(quietUntil, performance.now() + ms);
+    fromNative = true;
     hideCaret();
   }
+
+  // En bout de page, le rebond déplace le contenu sans émettre de "scroll" : on se
+  // fie au geste. Ailleurs, l'événement "scroll" suffit.
+  function onWheel(e) {
+    if (!target) return;
+    const page = document.scrollingElement || document.documentElement;
+    const atEdge = Math.abs(e.deltaX) > Math.abs(e.deltaY)
+      ? (e.deltaX < 0 ? scrollX <= 0 : scrollX >= page.scrollWidth - page.clientWidth - 1)
+      : (e.deltaY < 0 ? scrollY <= 0 : scrollY >= page.scrollHeight - page.clientHeight - 1);
+    if (atEdge) pause(BOUNCE);
+  }
+
+  // Frappe ou clic : l'utilisateur est revenu, on reprend sans attendre.
+  const resume = () => { quietUntil = 0; };
 
   // activeElement traverse les shadow DOM ouverts.
   function focused() {
@@ -277,6 +307,11 @@
   }, true);
 
   document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+
+  document.addEventListener("wheel", onWheel, { capture: true, passive: true });
+
+  document.addEventListener("keydown", resume, true);
+  document.addEventListener("pointerdown", resume, true);
 
   document.addEventListener("focusin", refresh, true);
   document.addEventListener("focusout", () => setTimeout(refresh), true);
