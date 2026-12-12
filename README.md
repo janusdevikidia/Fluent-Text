@@ -28,7 +28,7 @@ Développé premièrement pour Firefox, **Fluent Text** est une **extension pour
 2. Installation manuelle (développement) :
    - Ouvrez `about:debugging#/runtime/this-firefox` dans Firefox.
    - Cliquez sur **Charger un module complémentaire temporaire…**
-   - Sélectionnez le fichier `manifest.json` du projet[span_3](start_span)[span_3](end_span).
+   - Sélectionnez le fichier `manifest.json` du projet.
 
 ### Google Chrome / Edge / Brave *(non testé)*
 1. Téléchargez ou clonez ce dépôt sur votre ordinateur.
