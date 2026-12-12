@@ -14,6 +14,7 @@
   let hideNative = null, showFake = null;
   const LEASE = 500;
   let snapUntil = 0; // jusqu'à cet instant, le curseur se place sans glisser
+  let restyle = false; // un réglage a changé : on réapplique le style sans repartir de zéro
 
   const SENSITIVE = /\b(cc-|one-time-code|current-password|new-password)/i;
   const LIMITS = { speed: [30, 200, 80], blink: [500, 2000, 1100], width: [1, 3, 1.5], height: [60, 100, 90], opacity: [30, 100, 80] };
@@ -177,10 +178,11 @@
     if (!pos) return hideCaret();
 
     const moved = [pos.x, pos.y, pos.h].map(n => n.toFixed(1)).join();
-    if (moved === last) return keepAlive();
+    if (moved === last && !restyle) return keepAlive();
     const first = last === "";
     if (first) snapUntil = performance.now() + 150; // laisse la page se réorganiser
     last = moved;
+    restyle = false;
 
     let source = target;
     if (rich) {
@@ -256,9 +258,12 @@
 
   browser.storage.local.get(settings).then(s => { settings = sanitize(s); refresh(); });
   browser.storage.onChanged.addListener(changes => {
+    const wasActive = active();
     for (const k in changes) settings[k] = changes[k].newValue;
     sanitize(settings);
-    detach();
-    refresh();
+    // Activation modifiée : on repart de zéro. Sinon (épaisseur, vitesse, etc.),
+    // le curseur reste en place et prend les nouveaux réglages en direct.
+    if (active() !== wasActive || !target) { detach(); refresh(); }
+    else restyle = true;
   });
 })();
