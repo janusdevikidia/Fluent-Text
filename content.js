@@ -14,6 +14,9 @@
   let hideNative = null, showFake = null;
   const LEASE = 500;
   let snapUntil = 0; // jusqu'à cet instant, le curseur se place sans glisser
+  let scrolling = 0; // minuterie active tant que la page ou le champ défile
+  let origin = ""; // position du champ et de son contenu : si elle change, on ne glisse pas
+  const SETTLE = 120; // délai sans défilement avant de reprendre le curseur fluide
   let restyle = false; // un réglage a changé : on réapplique le style sans repartir de zéro
 
   const SENSITIVE = /\b(cc-|one-time-code|current-password|new-password)/i;
@@ -174,11 +177,19 @@
     frame = requestAnimationFrame(tick);
     if (!document.hasFocus()) return hideCaret();
     const rich = !("selectionStart" in target);
+    // Pendant un défilement, seul le curseur natif reste exactement collé au texte.
+    if (scrolling) return;
     const pos = rich ? richRect(target) : fieldRect(target);
     if (!pos) return hideCaret();
 
     const moved = [pos.x, pos.y, pos.h].map(n => n.toFixed(1)).join();
     if (moved === last && !restyle) return keepAlive();
+    // Le champ lui-même a bougé (mise en page, redimensionnement, animation) ou son
+    // contenu a défilé : le curseur suit d'un coup, sans glisser.
+    const box = target.getBoundingClientRect();
+    const where = [box.left, box.top, target.scrollLeft, target.scrollTop].map(n => n.toFixed(1)).join();
+    const carried = last !== "" && where !== origin;
+    origin = where;
     const first = last === "";
     if (first) snapUntil = performance.now() + 150; // laisse la page se réorganiser
     last = moved;
@@ -192,7 +203,7 @@
     const color = nativeColor(source);
     // Le site masque volontairement le curseur (il dessine le sien) : on n'en ajoute pas.
     if (isInvisible(color)) return hideCaret();
-    const ms = performance.now() < snapUntil ? 0 : settings.speed;
+    const ms = carried || performance.now() < snapUntil ? 0 : settings.speed;
     caret.style.transition = `transform ${ms}ms ease-out, height ${ms}ms ease-out`;
     caret.style.background = color;
     const h = pos.h * settings.height / 100;
@@ -230,6 +241,19 @@
     host?.remove();
   }
 
+  // Défilement de la page, d'un conteneur ou du champ : le navigateur déplace le texte
+  // avant que nous puissions recalculer, on lui rend donc la main jusqu'à l'arrêt.
+  function onScroll(e) {
+    if (!target) return;
+    const node = e.target;
+    // Un défilement ailleurs dans la page (fil de discussion, etc.) ne nous concerne pas.
+    if (node !== document && node !== target && !node.contains?.(target) && !target.contains(node)
+        && !node.contains?.(target.getRootNode().host)) return;
+    clearTimeout(scrolling);
+    scrolling = setTimeout(() => { scrolling = 0; }, SETTLE);
+    hideCaret();
+  }
+
   // activeElement traverse les shadow DOM ouverts.
   function focused() {
     let el = document.activeElement;
@@ -251,6 +275,8 @@
       snapUntil = performance.now() + 150;
     }
   }, true);
+
+  document.addEventListener("scroll", onScroll, { capture: true, passive: true });
 
   document.addEventListener("focusin", refresh, true);
   document.addEventListener("focusout", () => setTimeout(refresh), true);
