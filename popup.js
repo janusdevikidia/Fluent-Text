@@ -77,12 +77,12 @@ async function init() {
       const text = PHRASES[n % PHRASES.length];
       for (let i = 1; i <= text.length && live(); i++) {
         put(text.slice(0, i));
-        await sleep(90 + Math.random() * 70);
+        await sleep(180 + Math.random() * 90);
       }
       await sleep(1600);
       for (let i = text.length - 1; i >= 0 && live(); i--) {
         put(text.slice(0, i));
-        await sleep(35);
+        await sleep(70);
       }
       await sleep(500);
     }
