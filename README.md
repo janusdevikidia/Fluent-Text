@@ -13,7 +13,7 @@ Développé premièrement pour Firefox, **Fluent Text** est une **extension pour
 
 ---
 
-## Fonctionnalités et limitatioons
+## Fonctionnalités et limitations
 
 * Glissement fluide du curseur lors de la frappe
 * Changement automatique de la couleur du curseur entre noir et blanc
