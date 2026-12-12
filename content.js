@@ -10,6 +10,7 @@
   let host, caret, blink, mirror, morph;
   let fromNative = false; // au retour d'un mouvement, on part de l'aspect du curseur natif
   const MORPH = 160;
+  let typedAt = -1000; // un défilement provoqué par la frappe ne doit pas faire basculer
   let target = null, frame = 0, last = "";
   // Masquage temporaire : renouvelé à chaque image. Si l'extension est retirée ou
   // désactivée, il expire tout seul et le curseur d'origine revient.
@@ -189,8 +190,7 @@
     if (moved === last && !restyle) return keepAlive();
     // Le champ lui-même a bougé (mise en page, redimensionnement, animation) ou son
     // contenu a défilé : le curseur suit d'un coup, sans glisser.
-    const box = target.getBoundingClientRect();
-    const where = [box.left, box.top, target.scrollLeft, target.scrollTop].map(n => n.toFixed(1)).join();
+    const where = place();
     const carried = last !== "" && where !== origin;
     origin = where;
     const first = last === "";
@@ -253,6 +253,12 @@
     host?.remove();
   }
 
+  // Position du champ à l'écran et de son contenu.
+  function place() {
+    const box = target.getBoundingClientRect();
+    return [box.left, box.top, target.scrollLeft, target.scrollTop].map(n => n.toFixed(1)).join();
+  }
+
   // Défilement de la page, d'un conteneur ou du champ : le navigateur déplace le texte
   // avant que nous puissions recalculer, on lui rend donc la main jusqu'à l'arrêt.
   function onScroll(e) {
@@ -261,6 +267,10 @@
     // Un défilement ailleurs dans la page (fil de discussion, etc.) ne nous concerne pas.
     if (node !== document && node !== target && !node.contains?.(target) && !target.contains(node)
         && !node.contains?.(target.getRootNode().host)) return;
+    // Frappe : le curseur suit directement. Champ immobile (fenêtre superposée,
+    // en-tête fixe) : rien à faire.
+    const inside = node !== target && target.contains(node);
+    if (performance.now() - typedAt < 100 || !inside && place() === origin) return;
     pause(SETTLE);
   }
 
@@ -275,14 +285,27 @@
   function onWheel(e) {
     if (!target) return;
     const page = document.scrollingElement || document.documentElement;
-    const atEdge = Math.abs(e.deltaX) > Math.abs(e.deltaY)
-      ? (e.deltaX < 0 ? scrollX <= 0 : scrollX >= page.scrollWidth - page.clientWidth - 1)
-      : (e.deltaY < 0 ? scrollY <= 0 : scrollY >= page.scrollHeight - page.clientHeight - 1);
-    if (atEdge) pause(BOUNCE);
+    const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    const delta = side ? e.deltaX : e.deltaY;
+    const room = el => {
+      const max = side ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+      const at = side ? el.scrollLeft : el.scrollTop;
+      return max > 1 && (delta < 0 ? at > 0 : at < max - 1);
+    };
+    // Une page qui ne défile pas ne rebondit pas.
+    if (side ? page.scrollWidth <= page.clientWidth + 1 : page.scrollHeight <= page.clientHeight + 1) return;
+    // Une zone interne qui peut encore défiler absorbe le geste.
+    for (const el of e.composedPath()) {
+      if (el === page || el === document.body || !(el instanceof Element)) continue;
+      const style = getComputedStyle(el);
+      if (/auto|scroll/.test(side ? style.overflowX : style.overflowY) && room(el)) return;
+    }
+    if (!room(page)) pause(BOUNCE);
   }
 
   // Frappe ou clic : l'utilisateur est revenu, on reprend sans attendre.
   const resume = () => { quietUntil = 0; };
+  const typing = () => { typedAt = performance.now(); resume(); };
 
   // activeElement traverse les shadow DOM ouverts.
   function focused() {
@@ -310,7 +333,8 @@
 
   document.addEventListener("wheel", onWheel, { capture: true, passive: true });
 
-  document.addEventListener("keydown", resume, true);
+  document.addEventListener("keydown", typing, true);
+  document.addEventListener("beforeinput", typing, true);
   document.addEventListener("pointerdown", resume, true);
 
   document.addEventListener("focusin", refresh, true);
