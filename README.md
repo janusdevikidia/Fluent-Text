@@ -35,13 +35,14 @@ Développé premièrement pour Firefox, **Fluent Text** est une **extension pour
 ## Installation
 
 ### Firefox
-1. Téléchargez l'extension **depuis [Firefox Add-ons (AMO)](https://addons.mozilla.org/fr/firefox/addon/fluent-text/)** *(ou clonez ce dépôt)*.
+1. Téléchargez l'extension **depuis [Firefox Add-ons (AMO)](https://addons.mozilla.org/fr/firefox/addon/fluent-text/)**.
 2. Installation manuelle (développement) :
+   - Téléchargez ou clonez ce dépôt sur votre ordinateur.
    - Ouvrez `about:debugging#/runtime/this-firefox` dans Firefox.
    - Cliquez sur **Charger un module complémentaire temporaire…**
-   - Sélectionnez le fichier `manifest.json` du projet.
+   - Sélectionnez le fichier `manifest.json` du projet dans votre ordinateur.
 
-### Google Chrome / Edge / Brave *(testé sommairement)*
+### Google Chrome / Edge / Brave
 1. Téléchargez ou clonez ce dépôt sur votre ordinateur.
 2. Ouvrez `chrome://extensions/` dans votre navigateur.
 3. Activez le **Mode développeur** en haut à droite.
