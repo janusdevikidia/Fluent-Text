@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "2.1",
+  "version": "2.2",
   "description": "__MSG_extDescription__",
   "permissions": [
     "storage",
@@ -29,6 +29,7 @@
     "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'"
   },
   "browser_specific_settings": {
+    "gecko_android": {},
     "gecko": {
       "id": "fluent-text@local",
       "data_collection_permissions": {
@@ -37,6 +38,10 @@
         ]
       }
     }
+  },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": true
   },
   "action": {
     "default_popup": "popup.html",
