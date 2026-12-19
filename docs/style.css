@@ -1,7 +1,7 @@
 :root { --accent: #5b6cff; --bg: #f4f4f7; --card: #fff; --text: #14151a; --soft: #6b6e7a; --muted: #d5d6de; --line: #0000000f; --caret: #14151a; --ease: cubic-bezier(.22,1,.36,1); --spring: cubic-bezier(.34,1.56,.64,1); color-scheme: light dark; }
 @media (prefers-color-scheme: dark) { :root { --accent: #7c89ff; --bg: #0f1014; --card: #1a1b21; --text: #f1f2f6; --soft: #9a9dab; --muted: #383a45; --line: #ffffff12; --caret: #f1f2f6; } }
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overscroll-behavior-x: none; }
 body { min-height: 100vh; padding: 0 16px 40px; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: hidden; }
 [hidden] { display: none !important; }
 a { color: inherit; }

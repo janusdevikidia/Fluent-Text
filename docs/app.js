@@ -145,14 +145,25 @@
   $(".brand").onclick = e => { e.preventDefault(); go(0); };
 
   // Balayage horizontal à deux doigts sur pavé tactile : la page suit les doigts, puis se pose.
-  let timer = 0;
+  // L'axe du geste est décidé sur les premiers événements : un défilement vertical n'est jamais bloqué.
+  let timer = 0, axis = null, ax = 0, ay = 0, lastWheel = 0;
   addEventListener("wheel", e => {
-    if (!dragging && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    e.preventDefault();
-    if (!dragging) { dragging = true; progress = current; viewport.classList.add("drag"); }
+    if (e.ctrlKey) return; // pincer pour zoomer
+    if (e.timeStamp - lastWheel > 150 && !dragging) { axis = null; ax = ay = 0; }
+    lastWheel = e.timeStamp;
+    if (axis === "y") return;
+    if (axis === null) {
+      ax += e.deltaX; ay += e.deltaY;
+      if (Math.abs(ax) + Math.abs(ay) < 6) return;
+      axis = Math.abs(ax) > Math.abs(ay) * 1.5 ? "x" : "y";
+      if (axis === "y") return;
+      dragging = true; progress = current; viewport.classList.add("drag");
+      e = { deltaX: ax, preventDefault() {} };
+    }
+    if (e.preventDefault) e.preventDefault();
     show(Math.min(1, Math.max(0, progress + e.deltaX / viewport.offsetWidth)));
     clearTimeout(timer);
-    timer = setTimeout(() => go(Math.abs(progress - current) > 0.25 ? 1 - current : current), 110);
+    timer = setTimeout(() => { axis = null; ax = ay = 0; go(Math.abs(progress - current) > 0.25 ? 1 - current : current); }, 110);
   }, { passive: false });
 
   // ---- Démo du curseur ---------------------------------------------------------------
