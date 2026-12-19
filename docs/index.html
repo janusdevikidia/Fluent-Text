@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent Text – Un curseur de saisie fluide</title>
+<meta name="description" content="Fluent Text est une extension Firefox et Chrome qui donne un curseur de saisie fluide, qui glisse et clignote en douceur dans vos champs de texte.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='14' y='4' width='4' height='24' rx='2' fill='%235b6cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#presentation" aria-label="Fluent Text"><h1>Fluent Text</h1><span class="logo"></span></a>
+  <button type="button" id="lang" class="chip" aria-label="Language">EN</button>
+</header>
+
+<nav class="tabbar" aria-label="Navigation">
+  <div class="tabs" role="tablist">
+    <span class="indicator" aria-hidden="true"></span>
+    <button type="button" class="tab" role="tab" id="tab-presentation" aria-controls="presentation" data-page="0" data-i18n="tabPresentation"></button>
+    <button type="button" class="tab" role="tab" id="tab-collaboration" aria-controls="collaboration" data-page="1" data-i18n="tabCollab"></button>
+  </div>
+</nav>
+
+<div id="viewport">
+<div id="track">
+
+<!-- ================= Page 1 : présentation ================= -->
+<main class="panel" id="presentation" role="tabpanel" aria-labelledby="tab-presentation">
+  <section class="card hero reveal">
+    <p class="eyebrow" data-i18n="heroEyebrow"></p>
+    <h2 data-i18n="heroTitle"></h2>
+    <p class="lead" data-i18n="heroText"></p>
+
+    <div class="demo" id="demo" aria-hidden="true">
+      <span id="typed"></span><span id="caret"></span>
+    </div>
+    <div class="controls">
+      <div class="colors" role="radiogroup" data-i18n-aria="color">
+        <span data-i18n="color"></span>
+        <div class="swatches">
+          <input type="radio" name="color" value="auto" class="swatch" checked data-i18n-label="colorAuto">
+          <input type="radio" name="color" value="blue" class="swatch" data-i18n-label="colorBlue">
+          <input type="radio" name="color" value="pink" class="swatch" data-i18n-label="colorPink">
+          <input type="radio" name="color" value="red" class="swatch" data-i18n-label="colorRed">
+          <input type="radio" name="color" value="green" class="swatch" data-i18n-label="colorGreen">
+          <input type="radio" name="color" value="yellow" class="swatch" data-i18n-label="colorYellow">
+        </div>
+      </div>
+      <label class="slider"><span data-i18n="glide"></span><b id="glideValue"></b><input type="range" id="glide" min="30" max="200" step="10" value="80"></label>
+    </div>
+
+    <div class="actions">
+      <a class="btn solid" href="https://addons.mozilla.org/fr/firefox/addon/fluent-text/" target="_blank" rel="noopener"><span data-i18n="btnFirefox"></span></a>
+      <a class="btn" href="https://github.com/janusdevikidia/Fluent-Text" target="_blank" rel="noopener"><span data-i18n="btnGithub"></span></a>
+    </div>
+  </section>
+
+  <section class="card reveal">
+    <h3 data-i18n="goalTitle"></h3>
+    <p class="text" data-i18n="goalText"></p>
+  </section>
+
+  <section class="grid reveal" aria-label="Features">
+    <article class="card tile"><span class="num">1</span><h3 data-i18n="f1t"></h3><p class="text" data-i18n="f1d"></p></article>
+    <article class="card tile"><span class="num">2</span><h3 data-i18n="f2t"></h3><p class="text" data-i18n="f2d"></p></article>
+    <article class="card tile"><span class="num">3</span><h3 data-i18n="f3t"></h3><p class="text" data-i18n="f3d"></p></article>
+    <article class="card tile"><span class="num">4</span><h3 data-i18n="f4t"></h3><p class="text" data-i18n="f4d"></p></article>
+    <article class="card tile"><span class="num">5</span><h3 data-i18n="f5t"></h3><p class="text" data-i18n="f5d"></p></article>
+    <article class="card tile"><span class="num">6</span><h3 data-i18n="f6t"></h3><p class="text" data-i18n="f6d"></p></article>
+  </section>
+
+  <section class="card reveal">
+    <h3 data-i18n="peopleTitle"></h3>
+    <ul class="people">
+      <li>
+        <a class="person" href="https://github.com/janusdevikidia" target="_blank" rel="noopener">
+          <span class="avatar"><b>J</b><img src="https://github.com/janusdevikidia.png?size=96" alt="" loading="lazy" onerror="this.remove()"></span>
+          <span class="who"><strong>janusdevikidia</strong><small data-i18n="roleAuthor"></small></span>
+        </a>
+      </li>
+      <li>
+        <a class="person" href="https://github.com/CelianVD" target="_blank" rel="noopener">
+          <span class="avatar"><b>C</b><img src="https://github.com/CelianVD.png?size=96" alt="" loading="lazy" onerror="this.remove()"></span>
+          <span class="who"><strong>CelianVD</strong><small data-i18n="roleCollab"></small></span>
+        </a>
+      </li>
+    </ul>
+    <div class="links">
+      <a class="pill" href="https://github.com/janusdevikidia/Fluent-Text" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="https://github.com/janusdevikidia/Fluent-Text/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="licenseMit"></a>
+      <a class="pill" href="https://github.com/janusdevikidia/Fluent-Text/issues" target="_blank" rel="noopener">Issues</a>
+    </div>
+  </section>
+</main>
+
+<!-- ================= Page 2 : collaboration ================= -->
+<main class="panel" id="collaboration" role="tabpanel" aria-labelledby="tab-collaboration" inert>
+  <section class="card hero reveal">
+    <p class="eyebrow" data-i18n="collabEyebrow"></p>
+    <h2 data-i18n="collabTitle"></h2>
+    <p class="lead" data-i18n="collabText"></p>
+    <ol class="steps">
+      <li><span class="num">1</span><span data-i18n="s1"></span></li>
+      <li><span class="num">2</span><span data-i18n="s2"></span></li>
+      <li><span class="num">3</span><span data-i18n="s3"></span></li>
+      <li><span class="num">4</span><span data-i18n="s4"></span></li>
+    </ol>
+    <div class="actions">
+      <a class="btn solid" href="https://github.com/janusdevikidia/Fluent-Text/issues/new" target="_blank" rel="noopener" data-i18n="btnIssue"></a>
+      <a class="btn" href="https://github.com/janusdevikidia/Fluent-Text/fork" target="_blank" rel="noopener" data-i18n="btnFork"></a>
+    </div>
+  </section>
+
+  <section class="card rules reveal">
+    <h3 data-i18n="rulesTitle"></h3>
+    <details open><summary data-i18n="r1t"></summary><p class="text" data-i18n="r1d"></p></details>
+    <details><summary data-i18n="r2t"></summary><p class="text" data-i18n="r2d"></p></details>
+    <details><summary data-i18n="r3t"></summary><p class="text" data-i18n="r3d"></p></details>
+    <details><summary data-i18n="r4t"></summary><p class="text" data-i18n="r4d"></p></details>
+    <details><summary data-i18n="r5t"></summary><p class="text" data-i18n="r5d"></p></details>
+    <details><summary data-i18n="r6t"></summary><p class="text" data-i18n="r6d"></p></details>
+  </section>
+
+  <section class="card reveal">
+    <h3 data-i18n="thanksTitle"></h3>
+    <p class="text" data-i18n="thanksText"></p>
+  </section>
+</main>
+
+</div>
+</div>
+
+<footer class="foot">
+  <span data-i18n="footer"></span>
+  <a href="https://github.com/janusdevikidia/Fluent-Text" target="_blank" rel="noopener">github.com/janusdevikidia/Fluent-Text</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
