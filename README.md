@@ -1,4 +1,4 @@
-# Fluent Text
+# [Fluent-Text](https://janusdevikidia.github.io/Fluent-Text/#presentation)
 
 ![Version](https://img.shields.io/badge/version-2.2-blue.svg)
 ![Licence MIT](https://img.shields.io/badge/Licence-MIT-green.svg)
@@ -8,6 +8,8 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+
+[Consulter notre site internet !](https://janusdevikidia.github.io/Fluent-Text/#presentation)
 
 Développé premièrement pour Firefox, **Fluent Text** est une **extension pour navigateur** permettant d'avoir un curseur de saisie fluide qui glisse et clignote en douceur dans vos champs de texte partout sur le web.
 
