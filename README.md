@@ -1,6 +1,6 @@
-# Fluent Text
+# [Fluent-Text](https://janusdevikidia.github.io/Fluent-Text/#presentation)
 
-![Version](https://img.shields.io/badge/version-2.1-blue.svg)
+![Version](https://img.shields.io/badge/version-2.2-blue.svg)
 ![Licence MIT](https://img.shields.io/badge/Licence-MIT-green.svg)
 ![Firefox](https://img.shields.io/badge/Firefox-Compatible-0DBA2D?logo=firefox-browser&logoColor=white)
 ![Chrome](https://img.shields.io/badge/Chrome-Compatible-0DBA2D?logo=google-chrome&logoColor=white)
@@ -8,6 +8,8 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+
+[Consulter notre site internet !](https://janusdevikidia.github.io/Fluent-Text/#presentation)
 
 Développé premièrement pour Firefox, **Fluent Text** est une **extension pour navigateur** permettant d'avoir un curseur de saisie fluide qui glisse et clignote en douceur dans vos champs de texte partout sur le web.
 
@@ -33,13 +35,14 @@ Développé premièrement pour Firefox, **Fluent Text** est une **extension pour
 ## Installation
 
 ### Firefox
-1. Téléchargez l'extension **depuis [Firefox Add-ons (AMO)](https://addons.mozilla.org/fr/firefox/addon/fluent-text/)** *(ou clonez ce dépôt)*.
+1. Téléchargez l'extension **depuis [Firefox Add-ons (AMO)](https://addons.mozilla.org/fr/firefox/addon/fluent-text/)**.
 2. Installation manuelle (développement) :
+   - Téléchargez ou clonez ce dépôt sur votre ordinateur.
    - Ouvrez `about:debugging#/runtime/this-firefox` dans Firefox.
    - Cliquez sur **Charger un module complémentaire temporaire…**
-   - Sélectionnez le fichier `manifest.json` du projet.
+   - Sélectionnez le fichier `manifest.json` du projet dans votre ordinateur.
 
-### Google Chrome / Edge / Brave *(testé sommairement)*
+### Google Chrome / Edge / Brave
 1. Téléchargez ou clonez ce dépôt sur votre ordinateur.
 2. Ouvrez `chrome://extensions/` dans votre navigateur.
 3. Activez le **Mode développeur** en haut à droite.

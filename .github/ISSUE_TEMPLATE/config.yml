@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Lire les règles de collaboration
+    url: https://janusdevikidia.github.io/Fluent-Text/#collaboration
+    about: Comment signaler un bug, proposer une idée ou contribuer au code.

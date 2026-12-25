@@ -7,16 +7,16 @@
   const TEXT = {
     fr: {
       tabPresentation: "Présentation", tabCollab: "Collaboration",
-      heroEyebrow: "Extension Firefox et Chrome",
-      heroTitle: "Un curseur de saisie qui glisse.",
+      heroEyebrow: "Extension pour Firefox et Chrome",
+      heroTitle: "Un curseur de saisie , fluide.",
       heroText: "Fluent Text remplace le curseur brusque de vos champs de texte par un curseur fluide, qui glisse et clignote en douceur, partout sur le web.",
       color: "Couleur", colorAuto: "Automatique", colorBlue: "Bleu", colorPink: "Rose", colorRed: "Rouge", colorGreen: "Vert", colorYellow: "Jaune",
-      glide: "Glissement",
+      glide: "Intensité du glissement",
       btnFirefox: "Installer sur Firefox", btnGithub: "Voir sur GitHub",
       goalTitle: "Le but",
       goalText: "Rendre la frappe plus agréable à l'œil. Le curseur ne saute plus de lettre en lettre : il se déplace avec douceur, à votre rythme, sans changer votre façon d'écrire. Chacun règle ensuite la couleur, la vitesse et l'allure à sa convenance, et peut le désactiver sur les sites où il gênerait.",
       f1t: "Glissement fluide", f1d: "Le curseur suit la frappe en douceur, avec un niveau de glissement réglable.",
-      f2t: "Couleurs au choix", f2d: "Automatique (noir ou blanc selon le champ), préréglages, ou n'importe quelle couleur avec une version adaptée au fond sombre.",
+      f2t: "Couleurs au choix", f2d: "Automatique (noir ou blanc selon le champ), préréglages, ou n'importe quelle couleur.",
       f3t: "Entièrement réglable", f3d: "Clignotement, épaisseur, hauteur et opacité : tout se règle depuis le popup, avec un aperçu en direct.",
       f4t: "Indicateur de majuscules", f4d: "Le curseur change de couleur ou grandit quand Verr. Maj. est active.",
       f5t: "Site par site", f5d: "Désactivez l'extension partout ou seulement sur un site, avec une liste de sites ignorés.",
@@ -145,14 +145,25 @@
   $(".brand").onclick = e => { e.preventDefault(); go(0); };
 
   // Balayage horizontal à deux doigts sur pavé tactile : la page suit les doigts, puis se pose.
-  let timer = 0;
+  // L'axe du geste est décidé sur les premiers événements : un défilement vertical n'est jamais bloqué.
+  let timer = 0, axis = null, ax = 0, ay = 0, lastWheel = 0;
   addEventListener("wheel", e => {
-    if (!dragging && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    e.preventDefault();
-    if (!dragging) { dragging = true; progress = current; viewport.classList.add("drag"); }
+    if (e.ctrlKey) return; // pincer pour zoomer
+    if (e.timeStamp - lastWheel > 150 && !dragging) { axis = null; ax = ay = 0; }
+    lastWheel = e.timeStamp;
+    if (axis === "y") return;
+    if (axis === null) {
+      ax += e.deltaX; ay += e.deltaY;
+      if (Math.abs(ax) + Math.abs(ay) < 6) return;
+      axis = Math.abs(ax) > Math.abs(ay) * 1.5 ? "x" : "y";
+      if (axis === "y") return;
+      dragging = true; progress = current; viewport.classList.add("drag");
+      e = { deltaX: ax, preventDefault() {} };
+    }
+    if (e.preventDefault) e.preventDefault();
     show(Math.min(1, Math.max(0, progress + e.deltaX / viewport.offsetWidth)));
     clearTimeout(timer);
-    timer = setTimeout(() => go(Math.abs(progress - current) > 0.25 ? 1 - current : current), 110);
+    timer = setTimeout(() => { axis = null; ax = ay = 0; go(Math.abs(progress - current) > 0.25 ? 1 - current : current); }, 110);
   }, { passive: false });
 
   // ---- Démo du curseur ---------------------------------------------------------------

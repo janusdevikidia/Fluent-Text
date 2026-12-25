@@ -1,8 +1,14 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "2.2",
+  "version": "2.3",
   "description": "__MSG_extDescription__",
+  "icons": {
+    "16": "icons/logo.jpeg",
+    "32": "icons/logo.jpeg",
+    "48": "icons/logo.jpeg",
+    "128": "icons/logo.jpeg"
+  },
   "permissions": [
     "storage",
     "activeTab"
@@ -44,6 +50,7 @@
     "open_in_tab": true
   },
   "action": {
+    "default_icon": "icons/logo.jpeg",
     "default_popup": "popup.html",
     "default_title": "__MSG_extName__"
   },
