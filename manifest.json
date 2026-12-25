@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "2.3",
+  "version": "2.4",
   "description": "__MSG_extDescription__",
   "icons": {
     "16": "icons/logo.jpeg",
@@ -16,6 +16,10 @@
   "host_permissions": [
     "<all_urls>"
   ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
   "content_scripts": [
     {
       "matches": [

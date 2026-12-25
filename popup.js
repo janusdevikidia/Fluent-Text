@@ -91,6 +91,10 @@ function setupPages() {
 async function init() {
   checkPermNotice();
   setupPages();
+  $("replay").onclick = async () => {
+    await api.tabs.create({ url: api.runtime.getURL("onboarding.html") });
+    window.close();
+  };
   const ctx = await FluentPanel.start();
   const { s, save, renderers } = ctx;
   FluentAdvanced.setup(ctx);

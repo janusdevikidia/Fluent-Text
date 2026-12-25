@@ -184,5 +184,59 @@
   },
   "back": {
     "message": "Back"
+  },
+  "obTitle1": {
+    "message": "Type, and it glides."
+  },
+  "obText1": {
+    "message": "Meet your new caret. Click the line and type a few words."
+  },
+  "obTry": {
+    "message": "Type here"
+  },
+  "obTitle2": {
+    "message": "Pick its color"
+  },
+  "obText2": {
+    "message": "The page takes the same tint. More colors are waiting in the popup."
+  },
+  "obTitle3": {
+    "message": "Make it yours"
+  },
+  "obText3": {
+    "message": "Every setting applies to the line above right away."
+  },
+  "obTitle4": {
+    "message": "You’re all set"
+  },
+  "obText4": {
+    "message": "Find Fluent Text in the toolbar, or under the puzzle-piece extensions icon."
+  },
+  "obPermText": {
+    "message": "Without access to websites, the caret can’t show up."
+  },
+  "obPermBtn": {
+    "message": "Allow access"
+  },
+  "obBack": {
+    "message": "Back"
+  },
+  "obNext": {
+    "message": "Continue"
+  },
+  "obStart": {
+    "message": "Let’s go"
+  },
+  "obClose": {
+    "message": "Close this tab"
+  },
+  "obAgain": {
+    "message": "Replay the introduction"
+  },
+  "obStep": {
+    "message": "Steps"
+  },
+  "obPhrase": {
+    "message": "The caret glides smoothly…"
   }
 }

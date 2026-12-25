@@ -184,5 +184,59 @@
   },
   "back": {
     "message": "Retour"
+  },
+  "obTitle1": {
+    "message": "Écrivez, ça glisse."
+  },
+  "obText1": {
+    "message": "Voici votre nouveau curseur. Cliquez sur la ligne et tapez quelques mots."
+  },
+  "obTry": {
+    "message": "Écrivez ici"
+  },
+  "obTitle2": {
+    "message": "Choisissez sa couleur"
+  },
+  "obText2": {
+    "message": "La page prend la même teinte. D’autres couleurs vous attendent dans le popup."
+  },
+  "obTitle3": {
+    "message": "Réglez-le à votre main"
+  },
+  "obText3": {
+    "message": "Chaque réglage s’applique tout de suite à la ligne ci-dessus."
+  },
+  "obTitle4": {
+    "message": "Tout est prêt"
+  },
+  "obText4": {
+    "message": "Retrouvez Fluent Text dans la barre d’outils, ou sous l’icône des extensions, en forme de pièce de puzzle."
+  },
+  "obPermText": {
+    "message": "Sans accès aux sites web, le curseur ne peut pas s’afficher."
+  },
+  "obPermBtn": {
+    "message": "Autoriser l’accès"
+  },
+  "obBack": {
+    "message": "Retour"
+  },
+  "obNext": {
+    "message": "Continuer"
+  },
+  "obStart": {
+    "message": "C’est parti"
+  },
+  "obClose": {
+    "message": "Fermer cet onglet"
+  },
+  "obAgain": {
+    "message": "Revoir la présentation"
+  },
+  "obStep": {
+    "message": "Étapes"
+  },
+  "obPhrase": {
+    "message": "Le curseur glisse en douceur…"
   }
 }

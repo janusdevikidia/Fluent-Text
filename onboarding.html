@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent Text</title>
+<link rel="stylesheet" href="onboarding.css">
+<div class="halos" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav id="dots"></nav>
+<main>
+  <div class="stage"><input id="preview" type="text" spellcheck="false" autocomplete="off" data-label="obTry"></div>
+
+  <section data-icon="sparkles">
+    <h1 data-i18n="obTitle1"></h1><p data-i18n="obText1"></p>
+  </section>
+
+  <section data-icon="palette" hidden>
+    <h1 data-i18n="obTitle2"></h1><p data-i18n="obText2"></p>
+    <div id="swatches" class="swatches" role="radiogroup" data-label="color"></div>
+  </section>
+
+  <section data-icon="gears" hidden>
+    <h1 data-i18n="obTitle3"></h1><p data-i18n="obText3"></p>
+    <div class="panel">
+      <label><span data-i18n="speed"></span><b></b><input type="range" id="speed"></label>
+      <label><span data-i18n="blink"></span><b></b><input type="range" id="blink"></label>
+      <label><span data-i18n="width"></span><b></b><input type="range" id="width"></label>
+      <label class="toggle"><span data-i18n="caps"></span><input type="checkbox" role="switch" id="caps"></label>
+    </div>
+  </section>
+
+  <section data-icon="done" hidden>
+    <div class="badge" data-papicon="done"></div>
+    <h1 data-i18n="obTitle4"></h1><p data-i18n="obText4"></p>
+    <div id="perm" class="panel" hidden>
+      <span data-i18n="obPermText"></span>
+      <button type="button" id="grant" class="primary"><span data-papicon="lock"></span><span data-i18n="obPermBtn"></span></button>
+      <small id="permHint" data-i18n="permHint" hidden></small>
+    </div>
+  </section>
+</main>
+<footer>
+  <button type="button" id="back"><span data-papicon="back"></span><span data-i18n="obBack"></span></button>
+  <button type="button" id="next" class="primary"><span id="nextLabel"></span><span data-papicon="next"></span></button>
+</footer>
+<script src="settings.js"></script>
+<script src="color.js"></script>
+<script src="measure.js"></script>
+<script src="onboarding-icons.js"></script>
+<script src="onboarding.js"></script>
+<script src="content.js"></script>

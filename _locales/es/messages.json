@@ -184,5 +184,59 @@
   },
   "back": {
     "message": "Volver"
+  },
+  "obTitle1": {
+    "message": "Escribe y se desliza."
+  },
+  "obText1": {
+    "message": "Este es tu nuevo cursor. Haz clic en la línea y escribe unas palabras."
+  },
+  "obTry": {
+    "message": "Escribe aquí"
+  },
+  "obTitle2": {
+    "message": "Elige su color"
+  },
+  "obText2": {
+    "message": "La página toma el mismo tono. Hay más colores en la ventana emergente."
+  },
+  "obTitle3": {
+    "message": "Ajústalo a tu gusto"
+  },
+  "obText3": {
+    "message": "Cada ajuste se aplica al instante a la línea de arriba."
+  },
+  "obTitle4": {
+    "message": "Todo listo"
+  },
+  "obText4": {
+    "message": "Encuentra Fluent Text en la barra de herramientas o en el icono de extensiones, con forma de pieza de puzle."
+  },
+  "obPermText": {
+    "message": "Sin acceso a los sitios web, el cursor no puede mostrarse."
+  },
+  "obPermBtn": {
+    "message": "Permitir acceso"
+  },
+  "obBack": {
+    "message": "Atrás"
+  },
+  "obNext": {
+    "message": "Continuar"
+  },
+  "obStart": {
+    "message": "Empezar"
+  },
+  "obClose": {
+    "message": "Cerrar esta pestaña"
+  },
+  "obAgain": {
+    "message": "Ver la presentación otra vez"
+  },
+  "obStep": {
+    "message": "Pasos"
+  },
+  "obPhrase": {
+    "message": "El cursor se desliza con suavidad…"
   }
 }

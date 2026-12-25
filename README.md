@@ -9,14 +9,15 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 
-[Consulter notre site internet !](https://janusdevikidia.github.io/Fluent-Text/#presentation)
+<img src="icons/papicons/globe.svg" width="22" height="22" alt=""> [Consulter notre site internet !](https://janusdevikidia.github.io/Fluent-Text/#presentation)
 
 Développé premièrement pour Firefox, **Fluent Text** est une **extension pour navigateur** permettant d'avoir un curseur de saisie fluide qui glisse et clignote en douceur dans vos champs de texte partout sur le web.
 
 ---
 
-## Fonctionnalités et limitations
+## <img src="icons/papicons/sparkles.svg" width="22" height="22" alt=""> Fonctionnalités et limitations
 
+* Présentation interactive à la première installation, à revoir depuis les options avancées.
 * Glissement fluide du curseur lors de la frappe
 * Couleur du curseur au choix : automatique (noir ou blanc selon le champ, par défaut), bleu, rose, rouge, vert, jaune ou **n'importe quelle couleur** via un sélecteur repliable, affiché seulement quand la pastille multicolore est choisie (code hex, teinte, saturation, luminosité).
   * Deux onglets, « Sur fond clair » et « Sur fond sombre », avec le contraste obtenu pour chacun (opacité comprise).
@@ -32,9 +33,9 @@ Développé premièrement pour Firefox, **Fluent Text** est une **extension pour
 * **Les langues qui s'écrivent de droite à gauche (arabe, hébreu…) ne sont pas gérées** dans les champs de texte classiques : le curseur fluide peut y être mal placé. Dans ce cas, désactivez l'extension pour le site concerné.
 * Il n'est pas possible de rentre la frappe de la recherche via la barre de recherche du navigateur fluide car c'est un composant du navigateur et non de la page web sur laquelle l'extension peut agir.
 
-## Installation
+## <img src="icons/papicons/download.svg" width="22" height="22" alt=""> Installation
 
-### Firefox
+### <img src="icons/papicons/globe.svg" width="22" height="22" alt=""> Firefox
 1. Téléchargez l'extension **depuis [Firefox Add-ons (AMO)](https://addons.mozilla.org/fr/firefox/addon/fluent-text/)**.
 2. Installation manuelle (développement) :
    - Téléchargez ou clonez ce dépôt sur votre ordinateur.
@@ -42,10 +43,14 @@ Développé premièrement pour Firefox, **Fluent Text** est une **extension pour
    - Cliquez sur **Charger un module complémentaire temporaire…**
    - Sélectionnez le fichier `manifest.json` du projet dans votre ordinateur.
 
-### Google Chrome / Edge / Brave
+### <img src="icons/papicons/globe.svg" width="22" height="22" alt=""> Google Chrome / Edge / Brave
 1. Téléchargez ou clonez ce dépôt sur votre ordinateur.
 2. Ouvrez `chrome://extensions/` dans votre navigateur.
 3. Activez le **Mode développeur** en haut à droite.
 4. Cliquez sur **Charger l'extension non empaquetée** et sélectionnez le dossier du projet.
 
 ---
+
+## <img src="icons/papicons/palette.svg" width="22" height="22" alt=""> Crédits
+
+Icônes : [Papicons](https://github.com/PapillonApp/Papicons) par Papillon, sous licence MIT ([texte complet](icons/papicons/LICENSE)).
