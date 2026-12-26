@@ -198,10 +198,10 @@
     "message": "Choisissez sa couleur"
   },
   "obText2": {
-    "message": "La page prend la même teinte. D’autres couleurs vous attendent dans le popup."
+    "message": "D’autres couleurs vous attendent dans le popup."
   },
   "obTitle3": {
-    "message": "Réglez-le à votre main"
+    "message": "Réglez-le"
   },
   "obText3": {
     "message": "Chaque réglage s’applique tout de suite à la ligne ci-dessus."
@@ -210,7 +210,7 @@
     "message": "Tout est prêt"
   },
   "obText4": {
-    "message": "Retrouvez Fluent Text dans la barre d’outils, ou sous l’icône des extensions, en forme de pièce de puzzle."
+    "message": "Retrouvez Fluent Text dans la barre d’outils, ou dans l’icône des extensions, en forme de pièce de puzzle."
   },
   "obPermText": {
     "message": "Sans accès aux sites web, le curseur ne peut pas s’afficher."

@@ -150,10 +150,28 @@
     for (const key of ["speed", "blink", "width"]) {
       const input = $(key);
       const [min, max, step] = LIMITS[key];
-      Object.assign(input, { min, max, step });
+      // step "any" : la poignée suit le doigt en continu ; la valeur enregistrée reste un palier.
+      Object.assign(input, { min, max, step: "any" });
       input.value = s[key];
-      const show = () => { input.previousElementSibling.textContent = input.value + (key === "width" ? " px" : " ms"); };
-      input.oninput = () => { show(); save({ [key]: Number(input.value) }); };
+      const snap = v => Math.max(min, Math.min(max, Number((min + Math.round((v - min) / step) * step).toFixed(2))));
+      let value = s[key];
+      const show = () => {
+        input.previousElementSibling.textContent = value + (key === "width" ? " px" : " ms");
+        input.style.setProperty("--fill", (input.value - min) / (max - min) * 100 + "%");
+      };
+      input.oninput = () => {
+        const next = snap(Number(input.value));
+        if (next !== value) save({ [key]: value = next });
+        show();
+      };
+      // Au clavier : un palier par appui.
+      input.onkeydown = e => {
+        const move = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+        if (!move) return;
+        e.preventDefault();
+        input.value = snap(value + move * step);
+        input.oninput();
+      };
       show();
     }
     $("caps").checked = s.caps;
